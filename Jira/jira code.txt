@@ -1,0 +1,45 @@
+CREATE USER thomi WITH PASSWORD 'thomi123456';
+CREATE DATABASE thomidb WITH ENCODING 'UNICODE' LC_COLLATE 'C' LC_CTYPE 'C' TEMPLATE template0;
+GRANT ALL PRIVILEGES ON DATABASE thomidb TO thomi;
+
+
+
+netstat -tulpn
+
+
+server.xml
+
+<Connector port="8443" relaxedPathChars="[]|" relaxedQueryChars="[]|{}^&#x5c;&#x60;&quot;&lt;&gt;"  protocol="org.apach>        <SSLHostConfig>
+            <Certificate certificateFile="conf/cert.pem"
+                 certificateKeyFile="conf/privkey.pem"
+                 certificateChainFile="conf/chain.pem" />
+        </SSLHostConfig>
+</Connector>
+
+
+
+ssl nginx
+
+server {
+        client_max_body_size 128M;
+        listen 8443 ssl;
+        listen [::]:8443 ssl;
+        server_name task.thomi.com.vn www.task.thomi.com.vn;
+        # ssl on;
+        ssl_buffer_size 4k;
+        ssl_certificate /etc/letsencrypt/live/task.thomi.com.vn/fullchain.pem;
+        ssl_certificate_key /etc/letsencrypt/live/task.thomi.com.vn/privkey.pem;
+        ssl_protocols TLSv1 TLSv1.1 TLSv1.2;
+       # root /home/tai-chinh-tieu-dung-be ;
+        access_log /var/log/nginx/example.com.access.log;
+        error_log /var/log/nginx/example.com.error.log;
+        location / {
+        client_max_body_size 100M;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarder-For $proxy_add_x_forwarded_for;
+        proxy_set_header Host $http_host;
+        proxy_set_header X-NginX-Proxy true;
+        proxy_pass http://localhost:8080;
+        proxy_redirect off;
+        }
+}
